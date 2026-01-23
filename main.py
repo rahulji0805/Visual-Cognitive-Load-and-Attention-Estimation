@@ -139,16 +139,24 @@ class CognitiveLoadEstimator:
             face_landmarks = results.multi_face_landmarks[0]
             landmarks = face_landmarks.landmark
             
-            # Draw face mesh
-            self.mp_drawing.draw_landmarks(
-                frame,
-                face_landmarks,
-                self.mp_face_mesh.FACEMESH_CONTOURS,
-                landmark_drawing_spec=None,
-                connection_drawing_spec=self.mp_drawing.DrawingSpec(
-                    color=(0, 255, 0), thickness=1
-                )
-            )
+            # Draw subtle face outline only
+            face_oval_indices = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288,
+                                397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136,
+                                172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109]
+            
+            # Draw face oval with thin, subtle line
+            for i in range(len(face_oval_indices)):
+                pt1_idx = face_oval_indices[i]
+                pt2_idx = face_oval_indices[(i + 1) % len(face_oval_indices)]
+                pt1 = (int(landmarks[pt1_idx].x * w), int(landmarks[pt1_idx].y * h))
+                pt2 = (int(landmarks[pt2_idx].x * w), int(landmarks[pt2_idx].y * h))
+                cv2.line(frame, pt1, pt2, (100, 200, 100), 1)  # Subtle green, thin line
+            
+            # Draw just small dots for eye centers
+            left_iris = (int(landmarks[468].x * w), int(landmarks[468].y * h))
+            right_iris = (int(landmarks[473].x * w), int(landmarks[473].y * h))
+            cv2.circle(frame, left_iris, 2, (100, 200, 100), -1)
+            cv2.circle(frame, right_iris, 2, (100, 200, 100), -1)
             
             # Left eye landmarks for blink detection
             left_eye_indices = [33, 160, 158, 133, 153, 144]
@@ -191,23 +199,23 @@ class CognitiveLoadEstimator:
                 'load_score': round(load_score, 1)
             }
             
-            # Draw metrics on frame
+            # Draw metrics on frame - original style
             y_offset = 30
             cv2.putText(frame, f"Blink Rate: {blink_rate} /min", (10, y_offset), 
-                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
             y_offset += 30
             cv2.putText(frame, f"Gaze Stability: {gaze_stability:.1f}%", (10, y_offset), 
-                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
             y_offset += 30
             cv2.putText(frame, f"Head Movement: {head_movement:.1f}", (10, y_offset), 
-                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
             y_offset += 30
             cv2.putText(frame, f"Attention: {attention_level:.1f}%", (10, y_offset), 
-                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
+                       cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
             y_offset += 30
             
             # Cognitive load with color coding
-            color = (0, 255, 0) if cognitive_load == "Low" else (0, 165, 255) if cognitive_load == "Medium" else (0, 0, 255)
+            color = (100, 255, 100) if cognitive_load == "Low" else (100, 200, 255) if cognitive_load == "Medium" else (100, 100, 255)
             cv2.putText(frame, f"Cognitive Load: {cognitive_load}", (10, y_offset), 
                        cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
         

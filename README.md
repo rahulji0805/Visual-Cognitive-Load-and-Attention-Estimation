@@ -145,6 +145,7 @@ visual-cognitive-load-estimation/
 │   └── session_*.csv      # Exported session files
 └── docs/                  # Additional documentation
     └── methodology.md     # Detailed methodology
+    └── project_summary.md   # Detailed project summary
 ```
 
 ## 🤝 Contributing
